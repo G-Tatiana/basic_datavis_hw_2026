@@ -242,6 +242,7 @@ hogwarts |>
 #| fig-height: 7
 #| fig-width: 10
 #| fig-dpi: 300
+
 ggplot(hogwarts, aes(x = `Flying exam`)) +
   geom_histogram(bins = 25, fill = "#E6E6FA", colour = "#6A5ACD") +
   facet_wrap(
@@ -294,8 +295,11 @@ ggplot(hogwarts, aes(x = `Flying exam`)) +
 
 Раскрасьте точки в разные цвета в соответствии с факультетами. Проинтерпретируйте полученный результат.
 
-
 ```{r task-5}
+#| fig-height: 7
+#| fig-width: 10
+#| fig-dpi: 300
+
 hogwarts_longer <- hogwarts |>
   mutate(
     house = recode_values(
@@ -321,23 +325,54 @@ hogwarts_longer <- hogwarts |>
     values_to = "exam_score"
   )
 
-ggplot(hogwarts_longer, aes(x = result, y = exam_score)) +
-  geom_point(aes(color = house), alpha = 0.6, size = 1) +
-  geom_smooth(method = "lm", se = FALSE, color = "grey") +
-  facet_wrap(~exam_subject) +
+ggplot(hogwarts_longer, aes(x = result, y = exam_score, color = house)) +
+  geom_point(alpha = 0.6, size = 1) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 1.1) +
+  facet_wrap(~exam_subject, axes = "all") +
+  scale_color_manual(
+    values = c(
+      "Гриффиндор" = "#B3202570",
+      "Хаффлпафф" = "#D7A90070",
+      "Рейвенкло" = "#2E5EAA70",
+      "Слизерин" = "#2F7D4A70"
+    )
+  ) +
+  scale_x_continuous(breaks = seq(-250, 300, by = 40)) +
+  scale_y_continuous(breaks = seq(0, 100, by = 10)) +
+  guides(color = guide_legend(override.aes = list(size = 4, alpha = 1))) +
   theme_minimal(
     base_size = 11
   ) +
   labs(
     dictionary = course_dictionary,
     x = "Суммарный балл за год",
-    y = NULL,
-    title = "Связь между суммарным баллом студента за год и
-    оценкой за экзамен"
+    y = "Оценка за экзамен",
+    title = "Связь между суммарным баллом студента за год и оценкой за экзамен"
+  ) +
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
+    strip.text = element_text(face = "bold", size = 10, color = "black"),
+    axis.title.x = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    axis.title.y = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(r = 10)
+    )
   )
 ```
 
-**Интерпретация:** на всех трех графиках (кроме экзамена по зельеваренью) отмечается положительная взаимосвязь: чем лучше студенты занимались в течение года (по этим трем дисциплинам), тем лучше они сдали итоговый экзамен. На графике по зельеваренью отмечается, что студенты факультета Слизерин имели хорошие результаты по этой дисциплине и лидируют среди остальных факультетов. 
+**Интерпретация:** 
+
+
+
+на всех трех графиках (кроме экзамена по зельеваренью) отмечается положительная взаимосвязь: чем лучше студенты занимались в течение года (по этим трем дисциплинам), тем лучше они сдали итоговый экзамен. На графике по зельеваренью отмечается, что студенты факультета Слизерин имели хорошие результаты по этой дисциплине и лидируют среди остальных факультетов. 
+
+В задании 5 стоит задать ось баллов за экзамен от 0 до 100 - так лучше видно, что по гербологии у многих стоит 100 баллов. Также надо раскрасить по цветам факультетов из конспекта (см. общие правила для всех заданий). Если построить линии тренда по разным факультетам, то у экзамена по зельеварению выделится несколько разных трендов, если захотите править работу, я бы рекомендовала посмотреть. 
 
 # Задание 6
 
