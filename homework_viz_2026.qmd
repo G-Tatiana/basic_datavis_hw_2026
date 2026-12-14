@@ -121,31 +121,70 @@ ggplot(hogwarts, aes(x = course)) +
 С помощью аргумента `position` измените график так, чтобы каждый столбец показывал распределение факультета по чистоте крови в долях. Запишите текстом в этом файле, какой вывод можно сделать из графика.
 
 ```{r task-2}
-hogwarts |>
+#| fig-height: 5
+#| fig-width: 8
+#| fig-dpi: 300
+hogwarts_blood_prop <- hogwarts |>
+  count(house, bloodStatus) |>
+  group_by(house) |>
   mutate(
-    bloodStatus = recode_values(
-      bloodStatus,
-      from = names(blood_names),
-      to = blood_names
-    )
+    prop = n / sum(n),
+    half_blood_share = sum(prop[bloodStatus == "half-blood"])
   ) |>
+  ungroup() |>
   mutate(
-    house = recode_values(
-      house,
-      from = names(houses),
-      to = houses
+    house = case_when(
+      house == "Slytherin" ~ "Слизерин",
+      house == "Hufflepuff" ~ "Хаффлпафф",
+      house == "Gryffindor" ~ "Гриффиндор",
+      house == "Ravenclaw" ~ "Рейвенкло",
+      .default = "Неизвестно"
     )
-  ) |>
-  ggplot(aes(y = house, fill = bloodStatus)) +
-  geom_bar(position = "fill") +
-  theme_minimal(
-    base_size = 10
+  )
+
+ggplot(
+  hogwarts_blood_prop,
+  aes(
+    x = reorder(house, -half_blood_share),
+    y = prop,
+    fill = fct_relevel(bloodStatus, "muggle-born", "pure-blood", "half-blood")
+  )
+) +
+  geom_col(position = "fill", width = 0.65) +
+  geom_text(
+    aes(label = ifelse(prop > 0, "")),
+    position = position_fill(vjust = 0.5),
+    color = "white",
+    fontface = "bold",
+    size = 3.8
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  scale_fill_manual(
+    values = c(
+      "half-blood" = "#4477AA",
+      "pure-blood" = "#EE6677",
+      "muggle-born" = "#228833"
+    ),
+    labels = c(
+      "half-blood" = "Полукровки",
+      "pure-blood" = "Чистокровные",
+      "muggle-born" = "Маглорождённые"
+    )
   ) +
   labs(
-    dictionary = course_dictionary,
-    x = "Доли",
-    y = NULL,
-    title = "Распределение по чистоте крови в долях"
+    title = "Распределение по чистоте крови в долях",
+    x = "Факультет",
+    y = "Доля студентов",
+    fill = "Происхождение"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 15),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(color = "black"),
+    legend.position = "top"
   )
 ```
 
