@@ -490,16 +490,41 @@ final_layout +
 Постройте диаграмму рассеяния (скаттерплот), где по осям отложены результаты экзаменов по заклинаниям и по древним рунам. На графике есть некоторая проблема. Если вам трудно её определить, возьмите подсказку: постройте скаттерплот по данным из файла `data/podskazka.csv`. По оси x отложите переменную `y`, по оси y — переменную `x`, а пределы оси y задайте от 200 до 500. Предложите и подкрепите визуализациями не менее трёх способов решить эту проблему.
 
 ```{r task-7}
+#| fig-height: 7
+#| fig-width: 10
+#| fig-dpi: 300
+
 ggplot(hogwarts, aes(x = `Charms exam`, y = `Study of ancient runes exam`)) +
   geom_point() +
   theme_minimal(
-    base_size = 10
+    base_size = 13
   ) +
-  labs(dictionary = exams_names)
+  labs(dictionary = exams_names) +
+  scale_x_continuous(breaks = seq(0, 100, by = 10)) +
+  scale_y_continuous(breaks = seq(0, 100, by = 10)) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
+    strip.text = element_text(face = "bold", size = 10, color = "black"),
+    axis.title.x = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    axis.title.y = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(r = 10)
+    ),
+    panel.grid.minor = element_blank()
+  )
 ```
 
 Решение первое.
 ```{r}
+#| fig-height: 7
+#| fig-width: 10
+#| fig-dpi: 300
+
 ggplot(hogwarts, aes(x = `Charms exam`, y = `Study of ancient runes exam`)) +
   geom_jitter(alpha = 0.5) +
   labs(
@@ -507,13 +532,35 @@ ggplot(hogwarts, aes(x = `Charms exam`, y = `Study of ancient runes exam`)) +
     title = "Решение первое: добавление прозрачности"
   ) +
   theme_minimal(
-    base_size = 10
+    base_size = 13
+  ) +
+  labs(dictionary = exams_names) +
+  scale_x_continuous(breaks = seq(0, 100, by = 10)) +
+  scale_y_continuous(breaks = seq(0, 100, by = 10)) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
+    strip.text = element_text(face = "bold", size = 10, color = "black"),
+    axis.title.x = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    axis.title.y = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(r = 10)
+    ),
+    panel.grid.minor = element_blank()
   )
 ```
 
 Решение второе.
 
 ```{r}
+#| fig-height: 7
+#| fig-width: 10
+#| fig-dpi: 300
+
 ggplot(hogwarts, aes(x = `Charms exam`, y = `Study of ancient runes exam`)) +
   geom_count(color = "darkblue", alpha = 0.5) +
   scale_size_continuous(range = c(1, 6)) +
@@ -523,13 +570,35 @@ ggplot(hogwarts, aes(x = `Charms exam`, y = `Study of ancient runes exam`)) +
     size = "Количество студентов"
   ) +
   theme_minimal(
-    base_size = 10
+    base_size = 13
+  ) +
+  scale_x_continuous(breaks = seq(0, 100, by = 10)) +
+  scale_y_continuous(breaks = seq(0, 100, by = 10)) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
+    strip.text = element_text(face = "bold", size = 10, color = "black"),
+    axis.title.x = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    axis.title.y = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(r = 10)
+    ),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom"
   )
 ```
 
 Решение третье.
 
 ```{r}
+#| fig-height: 7
+#| fig-width: 10
+#| fig-dpi: 300
+
 ggplot(hogwarts, aes(x = `Charms exam`, y = `Study of ancient runes exam`)) +
   geom_jitter(width = 1.5, height = 1.5, color = "midnightblue") +
   labs(
@@ -537,7 +606,24 @@ ggplot(hogwarts, aes(x = `Charms exam`, y = `Study of ancient runes exam`)) +
     title = "Решение третье: добавление небольшого сдвига"
   ) +
   theme_minimal(
-    base_size = 10
+    base_size = 13
+  ) +
+  scale_x_continuous(breaks = seq(0, 100, by = 10)) +
+  scale_y_continuous(breaks = seq(0, 100, by = 10)) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
+    strip.text = element_text(face = "bold", size = 10, color = "black"),
+    axis.title.x = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    axis.title.y = element_text(
+      size = 13,
+      face = "bold",
+      margin = margin(r = 10)
+    ),
+    panel.grid.minor = element_blank()
   )
 ```
 
