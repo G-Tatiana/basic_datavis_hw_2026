@@ -98,13 +98,11 @@ ggplot(hogwarts, aes(x = course)) +
     y = "Число студентов",
     title = "Распределение числа студентов по курсам обучения"
   ) +
+  theme_classic(base_size = 13) +
   theme(
-    panel.background = element_rect(fill = "white", color = "grey80"),
-    panel.grid.major = element_line(color = "grey90"),
-    axis.line = element_line(color = "black"),
-    title = element_text(face = 'bold', size = 15),
-    axis.text = element_text(size = 12),
-    axis.title = element_text(size = 15)
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 15),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(color = "black")
   ) +
   scale_x_continuous(breaks = unique(hogwarts$course)) +
   scale_y_continuous(
@@ -198,6 +196,10 @@ ggplot(
 Отобразите распределение баллов, заработанных студентами на 3-й неделе обучения, по факультетам. Постарайтесь показать одновременно и форму распределения, и некоторые описательные статистики. Отсортируйте факультеты в порядке убывания медианного балла за 3-ю неделю (функция, которую мы разбирали на слайде 21, по умолчанию сортирует именно по медиане, так что задавать медиану отдельным аргументом не нужно). Если используете `geom_jitter()`, постарайтесь, чтобы точки лежали кучнее вдоль оси, которая не отражает само распределение. Проинтерпретируйте график.
 
 ```{r task-3}
+#| fig-height: 5
+#| fig-width: 8
+#| fig-dpi: 300
+
 hogwarts |>
   mutate(
     house = recode_values(
@@ -209,19 +211,28 @@ hogwarts |>
   mutate(house = fct_reorder(house, week_3, .fun = median)) |>
   ggplot(aes(x = week_3, y = house)) +
   geom_violin() +
-  geom_boxplot() +
+  stat_boxplot(geom = "errorbar", width = 0.1, linewidth = 0.6) +
+  geom_boxplot(width = 0.3, outlier.color = "red", outlier.size = 1) +
   labs(
-    x = "Распределение баллов",
+    x = "Баллы",
     y = NULL,
-    title = "3-я неделя обучения"
+    title = "Распределение баллов на 3-й неделе обучения"
   ) +
-  theme_light(
-    base_size = 10
+  theme_classic() +
+  theme(
+    panel.background = element_rect(fill = "white", color = "grey80"),
+    panel.grid.major = element_line(color = "grey90"),
+    axis.line = element_line(color = "black"),
+    title = element_text(face = 'bold', size = 13),
+    axis.text = element_text(size = 12),
+    axis.title = element_text(size = 13)
   )
 ```
 
 
-**Интерпретация:** Рейвенкло: распределение смещено в сторону положительных баллов. Гриффиндор: видим выбросы отрицательных значений. У Рейвенкло и Гриффиндор - медианный былл почти совпадает. У Слизерин медиана - 0.
+**Интерпретация:** Выбросы: на графике отмечены красным цветом. Выбросы отрицательных значений - видим у факультетов Слизерин, Гриффиндор, Рейвенкло. Выбросы положительных значений - также, Слизерин, Рейвенкло, Гриффиндор. Диапазон значений распределения баллов у факультета Хаффлпафф лежит в пределах левой и правой границ «усов» боксплота.\
+Формы распределений: Рейвенкло и Гриффиндор - визуально формы очень похожи. Хаффлпафф - вытянутая, почти симметричная форма распределения. Слизерин - максимальные значения баллов смещены в сторону положительных значений, из-за чего форма распределения слегка ассиметрична, скошена вправо.
+
 
 # Задание 4
 
