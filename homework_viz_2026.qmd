@@ -663,6 +663,10 @@ first_30_blood_status <- first_30 |>
 ```
 
 ```{r}
+#| fig-height: 7
+#| fig-width: 10
+#| fig-dpi: 300
+
 ggplot(first_30_blood_status, aes(x = week, y = points, group = id)) +
   geom_line(color = "darkblue", size = 0.5) +
   gghighlight(
