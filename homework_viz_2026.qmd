@@ -88,6 +88,9 @@ exams_names <- c(
 Постройте барплот (столбчатую диаграмму), отражающий распределение числа студентов по курсам обучения. Раскрасьте столбики любым понравившимся цветом: подойдёт и название цвета, и hex-код. Задайте и цвет контура столбиков. Проинтерпретируйте график.
 
 ```{r task-1}
+#| fig-height: 5
+#| fig-width: 8
+#| fig-dpi: 300
 ggplot(hogwarts, aes(x = course)) +
   geom_bar(fill = "#E6E6FA", colour = "#6A5ACD") +
   labs(
@@ -95,8 +98,17 @@ ggplot(hogwarts, aes(x = course)) +
     y = "Число студентов",
     title = "Распределение числа студентов по курсам обучения"
   ) +
-  theme_minimal(
-    base_size = 10
+  theme(
+    panel.background = element_rect(fill = "white", color = "grey80"),
+    panel.grid.major = element_line(color = "grey90"),
+    axis.line = element_line(color = "black"),
+    title = element_text(face = 'bold', size = 15),
+    axis.text = element_text(size = 12),
+    axis.title = element_text(size = 15)
+  ) +
+  scale_x_continuous(breaks = unique(hogwarts$course)) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0.01, 0.1))
   )
 ```
 
