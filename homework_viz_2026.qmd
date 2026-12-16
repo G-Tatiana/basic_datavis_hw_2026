@@ -81,6 +81,11 @@ exams_names <- c(
   `Charms exam` = "Экзамен по заклинаниям",
   `Study of ancient runes exam` = "Экзамен по древним рунам"
 )
+
+task_10 <- c(
+  result = "Количество очков",
+  house = "Факультет"
+)
 ```
 
 # Задание 1
@@ -768,14 +773,14 @@ ggplot(first_30_blood_status, aes(x = week, y = points, group = id)) +
 #| fig-width: 10
 #| fig-dpi: 300
 
-weekly_summary <- hogwarts %>%
+weekly_summary <- hogwarts |>
   pivot_longer(
     cols = starts_with("week_"),
     names_to = "week",
     values_to = "points"
-  ) %>%
-  mutate(week = as.numeric(str_remove(week, "week_"))) %>%
-  group_by(week) %>%
+  ) |>
+  mutate(week = as.numeric(str_remove(week, "week_"))) |>
+  group_by(week) |>
   summarise(mean_points = mean(points, na.rm = TRUE), .groups = "drop")
 
 ggplot(weekly_summary, aes(x = week, y = mean_points)) +
@@ -848,6 +853,172 @@ ggplot(weekly_summary, aes(x = week, y = mean_points)) +
 ![Образец к заданию 10](images/task_10.png)
 
 ```{r task-10}
+#| fig-height: 5
+#| fig-width: 8
+#| fig-dpi: 300
+
+hogwarts_names <- hogwarts |>
+  mutate(
+    house = case_when(
+      house == "Slytherin" ~ "Слизерин",
+      house == "Hufflepuff" ~ "Хаффлпафф",
+      house == "Gryffindor" ~ "Гриффиндор",
+      house == "Ravenclaw" ~ "Рейвенкло",
+      .default = "Неизвестно"
+    ),
+    sex = case_when(
+      sex == "female" ~ "Девочки",
+      sex == "male" ~ "Мальчики",
+      .default = "Неизвестно"
+    )
+  ) |>
+  mutate(
+    house = factor(
+      house,
+      levels = c("Гриффиндор", "Хаффлпафф", "Рейвенкло", "Слизерин")
+    )
+  )
+
+hogwarts_add <- hogwarts_names |>
+  group_by(sex, house) |>
+  summarise(y_position = median(result, na.rm = TRUE), .groups = "drop") |>
+  mutate(
+    y_position = case_when(
+      house == "Слизерин" & sex == "Девочки" ~ 15,
+      house == "Слизерин" & sex == "Мальчики" ~ 15,
+      TRUE ~ y_position
+    )
+  )
+
+arrows_df <- data.frame(
+  sex = c("Девочки", "Мальчики"),
+  x = c(3.8, 3.8),
+  xend = c(3.8, 3.8),
+  y = c(-50, -50),
+  yend = c(15, 15)
+)
+
+ggplot(hogwarts_names, aes(x = house, y = result, fill = house)) +
+  geom_violin(linewidth = 0.2) +
+  scale_fill_manual(
+    values = c(
+      "Гриффиндор" = "#cb262b",
+      "Хаффлпафф" = "#ebb904",
+      "Рейвенкло" = "#63bfea",
+      "Слизерин" = "#2b7244"
+    )
+  ) +
+  geom_boxplot(
+    width = 0.05,
+    linewidth = 0.3,
+    outlier.color = "darkgrey",
+    fill = "white",
+    outlier.size = 0.1,
+    color = "darkgrey"
+  ) +
+  geom_hline(
+    yintercept = 1.2,
+    color = "#f67a6a",
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  geom_point(
+    data = hogwarts_add,
+    aes(x = house, y = y_position),
+    shape = 23,
+    size = 5,
+    fill = "#770707",
+    color = "black",
+    stroke = 1,
+    inherit.aes = FALSE
+  ) +
+  geom_curve(
+    data = arrows_df,
+    aes(x = x, y = y, xend = xend, yend = yend),
+    curvature = -0.5,
+    color = "black",
+    linewidth = 0.3,
+    arrow = arrow(length = unit(0.35, "cm"), type = "closed"),
+    inherit.aes = FALSE
+  ) +
+  guides(
+    fill = guide_legend(ncol = 1, title.position = "top", title.hjust = 0)
+  ) +
+  facet_wrap(~sex, axes = "all_x") +
+  scale_y_continuous(breaks = seq(-250, 250, by = 50)) +
+  labs(
+    dictionary = task_10,
+    title = "Баллы студентов Хогвартса",
+    subtitle = "Распределение числа баллов у студентов различных факультетов Хогвартса в 2024-2025 учебном году",
+    caption = "Источник: нездоровая фантазия автора лекции"
+  ) +
+  theme(
+    legend.position.inside = c(0.425, 0),
+    legend.justification = c(0, 0),
+    legend.key.spacing.y = unit(0, "pt"),
+    legend.key.height = unit(0.3, "cm"),
+    legend.key.width = unit(0.3, "cm"),
+    legend.margin = margin(0, 0, 0, 0),
+    legend.position = "inside",
+    legend.title = element_text(
+      size = 12,
+      family = "serif",
+      margin = margin(b = 1)
+    ),
+    legend.text = element_text(
+      size = 12,
+      face = "italic",
+      family = "serif"
+    ),
+    panel.spacing.x = unit(0.1, "cm"),
+    panel.background = element_rect(
+      fill = "white",
+      color = "black",
+      linewidth = 0.2
+    ),
+    panel.grid.major = element_line(color = "grey", linewidth = 0.2),
+    panel.grid.minor = element_line(color = "grey", linewidth = 0.1),
+    axis.ticks = element_line(color = "black", linewidth = 0.1),
+    axis.ticks.length = unit(0.05, "cm"),
+    plot.title = element_text(
+      hjust = 0.5,
+      size = 13,
+      family = "serif",
+      margin = margin(t = 1, b = 1)
+    ),
+    plot.subtitle = element_text(
+      hjust = 0.5,
+      size = 9,
+      colour = "#715307",
+      margin = margin(t = 1, b = 1)
+    ),
+    strip.text = element_text(
+      size = 13,
+      color = "black",
+      family = "serif",
+      margin = margin(t = 0.5, b = 0.5)
+    ),
+    axis.text.x = element_blank(),
+    axis.text.y = element_text(family = "serif", margin = margin(r = 0.1)),
+    axis.title.x = element_text(
+      size = 14,
+      family = "serif",
+      margin = margin(t = 1)
+    ),
+    axis.title.y = element_text(
+      size = 13,
+      family = "serif",
+      margin = margin(r = 1)
+    ),
+    plot.caption = element_text(
+      hjust = 1,
+      size = 5,
+      margin = margin(t = 8)
+    ),
+    plot.caption.position = "plot"
+  )
+```
+
 
 ```
 
