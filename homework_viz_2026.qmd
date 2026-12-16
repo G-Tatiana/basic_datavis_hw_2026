@@ -651,7 +651,6 @@ weeks_long <- hogwarts |>
 first_30 <- weeks_long |> filter(id <= 30)
 ```
 
-
 ```{r}
 first_30_blood_status <- first_30 |>
   mutate(
@@ -669,17 +668,27 @@ first_30_blood_status <- first_30 |>
 #| fig-dpi: 300
 
 ggplot(first_30_blood_status, aes(x = week, y = points, group = id)) +
-  geom_line(color = "darkblue", size = 0.5) +
+  geom_line(color = "darkblue", linewidth = 0.4) +
   gghighlight(
     house == "Ravenclaw",
-    unhighlighted_params = list(color = "grey85"),
+    unhighlighted_params = list(color = "darkgrey", linewidth = 0.16),
     use_group_by = FALSE,
     use_direct_label = TRUE,
-    label_key = bloodStatus
+    label_key = bloodStatus,
+    label_params = list(
+      max.overlaps = Inf,
+      size = 4,
+      direction = "y",
+      nudge_x = 1.5,
+      box.padding = 0.4,
+      segment.size = 0.3,
+      segment.alpha = 0.7
+    )
   ) +
   theme_minimal(
     base_size = 13
   ) +
+  scale_x_continuous(breaks = seq(0, 40, by = 1)) +
   labs(
     dictionary = course_dictionary,
     title = "Распределение баллов по неделям",
@@ -687,6 +696,7 @@ ggplot(first_30_blood_status, aes(x = week, y = points, group = id)) +
   ) +
   theme(
     plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
+    plot.subtitle = element_text(hjust = 0.5, size = 13),
     strip.text = element_text(face = "bold", size = 10, color = "black"),
     axis.title.x = element_text(
       size = 13,
@@ -704,9 +714,7 @@ ggplot(first_30_blood_status, aes(x = week, y = points, group = id)) +
 
 
 
-**Интерпретация:** У студентов факультета Рейвенкло результаты за первые 30 недель находились в пределах 25 и -25 баллов. Благодаря цвету видим, что студентов с этого факультета 8.
-
-В задании 8 выделено происхождение не всех студентов, попробуйте задать параметр max.overlaps в label_params. Также необходимо уменьшить толщину линий для баллов студентов с других факультетов.
+**Интерпретация:** У студентов факультета Рейвенкло результаты за первые 30 недель находились в пределах 25 и -25 баллов. Благодаря цвету и подписям видим, что студентов с этого факультета 8: 3 чистокровных, 4 полукровки и 1 из семьи маглов. 
 
 
 # Задание 9
