@@ -899,13 +899,13 @@ arrows_df <- data.frame(
 )
 
 ggplot(hogwarts_names, aes(x = house, y = result, fill = house)) +
-  geom_violin(linewidth = 0.2) +
+  geom_violin(linewidth = 0.2, color = "black") +
   scale_fill_manual(
     values = c(
       "Гриффиндор" = "#cb262b",
       "Хаффлпафф" = "#ebb904",
-      "Рейвенкло" = "#63bfea",
-      "Слизерин" = "#2b7244"
+      "Рейвенкло" = "#5cafd5",
+      "Слизерин" = "#255f39"
     )
   ) +
   geom_boxplot(
